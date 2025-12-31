@@ -518,22 +518,22 @@ const App = () => {
       {/* Navigation Tabs */}
       <div className="tabs">
         <button 
-          className={`tab-btn ${activeTab === 'read' ? 'active' : ''}`}
-          onClick={() => setActiveTab('read')}
-        >
-          📚Books We've Read({myBooks.filter(b => b.status === 'read').length})
-        </button>
-        <button 
           className={`tab-btn ${activeTab === 'scheduled' ? 'active' : ''}`}
           onClick={() => setActiveTab('scheduled')}
         >
-          📅 Scheduled ({myBooks.filter(b => b.status === 'scheduled').length})
+          Scheduled 📅 Books ({myBooks.filter(b => b.status === 'scheduled').length})
         </button>
         <button 
           className={`tab-btn ${activeTab === 'suggested' ? 'active' : ''}`}
           onClick={() => setActiveTab('suggested')}
         >
           💡 Suggested/Extras ({myBooks.filter(b => b.status === 'suggested').length})
+        </button>
+        <button 
+          className={`tab-btn ${activeTab === 'read' ? 'active' : ''}`}
+          onClick={() => setActiveTab('read')}
+        >
+          📚Books We've Read({myBooks.filter(b => b.status === 'read').length})
         </button>
         {(searchResults.length > 0 || activeTab === 'search') && (
           <button 
