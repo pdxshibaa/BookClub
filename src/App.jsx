@@ -527,13 +527,13 @@ const App = () => {
           className={`tab-btn ${activeTab === 'suggested' ? 'active' : ''}`}
           onClick={() => setActiveTab('suggested')}
         >
-          💡 Suggested/Extras ({myBooks.filter(b => b.status === 'suggested').length})
+          💡 Suggested and Extras ({myBooks.filter(b => b.status === 'suggested').length})
         </button>
         <button 
           className={`tab-btn ${activeTab === 'read' ? 'active' : ''}`}
           onClick={() => setActiveTab('read')}
         >
-          📚Books We've Read({myBooks.filter(b => b.status === 'read').length})
+          📚Books We've Read ({myBooks.filter(b => b.status === 'read').length})
         </button>
         {(searchResults.length > 0 || activeTab === 'search') && (
           <button 
