@@ -489,7 +489,7 @@ const App = () => {
           className="header-image" 
         />
         <h1>📚 Book Club Tracker</h1>
-        <p>Books we've read, scheduled books, and suggested books.</p>
+        <p>Scheduled books, extra/suggested books, and books we've read.</p>
       </header>
 
       {/* Search Section */}
