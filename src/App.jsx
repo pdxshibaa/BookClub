@@ -459,7 +459,7 @@ const App = () => {
               <button onClick={handleLogout} style={{ marginLeft: '10px', cursor: 'pointer' }}>Logout</button>
             </div>
           ) : (
-            <button onClick={() => setShowLogin(!showLogin)} style={{ cursor: 'pointer' }}>Member Login</button>
+            <button onClick={() => setShowLogin(!showLogin)} style={{ cursor: 'pointer' }}>Admin Login</button>
           )}
         </div>
 
