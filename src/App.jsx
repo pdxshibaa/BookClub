@@ -43,7 +43,7 @@ const App = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const [activeTab, setActiveTab] = useState('read'); // 'read', 'suggested', 'search'
+  const [activeTab, setActiveTab] = useState('scheduled'); // 'read', 'suggested', 'search'
   const [searchQuery, setSearchQuery] = useState('');
   const [filterQuery, setFilterQuery] = useState(''); // Search within lists
   const [searchResults, setSearchResults] = useState([]);
