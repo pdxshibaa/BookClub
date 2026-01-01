@@ -4,7 +4,7 @@ import { db, auth } from './firebase';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import './App.css';
-import shibaLogo from './assets/shiba-logo.png';
+import shibaLogo from './assets/shiba-books-logo.png';
 
 // TODO: Add the email addresses of admins who are allowed to add Read/Scheduled books
 const ADMIN_EMAILS = ["sharon@tutorshiba.com"];
@@ -664,6 +664,7 @@ const BookClub = () => {
         <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🏆 Browse NYT Non-Fiction</button>
         <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>📖 Browse NYT Book Club Picks</button>
         <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🕵️ Browse Mystery</button>
+        <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>� Browse Biographies</button>
         <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>� Browse Biographies</button>
       </div>
 
