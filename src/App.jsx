@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useParams, useNavigate, Navigate } from 'react-router-dom';
 import { db, auth } from './firebase';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import './App.css';
+import shibaLogo from './assets/shiba-logo.png';
 
 // TODO: Add the email addresses of admins who are allowed to add Read/Scheduled books
 const ADMIN_EMAILS = ["sharon@tutorshiba.com"];
@@ -20,6 +21,7 @@ const ADMIN_PERMISSIONS = {
 const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1uVwfBjOxbpjiKBwH7-Rfakkgr3lu-krG3EcdzrMEmW4/export?format=csv";
 const NYT_API_KEY = import.meta.env.VITE_NYT_API_KEY;
 const GOOGLE_BOOKS_API_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
+const SHIBA_LOGO_URL = shibaLogo;
 
 // Helper to parse date safely for Safari/iOS
 const parseDate = (dateStr) => {
@@ -47,10 +49,41 @@ const parseDate = (dateStr) => {
   return new Date(0);
 };
 
+// Inject global styles for the Shiba theme
+const GlobalStyles = () => (
+  <style>{`
+    body {
+      background-color: #fffdf5; /* Cream background */
+      color: #2c3e50;
+    }
+    h1, h2, h3 {
+      color: #d35400 !important; /* Burnt Orange */
+    }
+    .tab-btn {
+      border: 1px solid #e67e22 !important;
+      color: #d35400 !important;
+      background: white !important;
+    }
+    .tab-btn.active {
+      background-color: #e67e22 !important;
+      color: white !important;
+    }
+    .action-btn {
+      background-color: #e67e22 !important;
+    }
+    .action-btn.btn-suggest {
+      background-color: #f39c12 !important;
+      color: white !important;
+    }
+  `}</style>
+);
+
 const LandingPage = () => {
   return (
     <div className="app-container" style={{ textAlign: 'center', padding: '50px 20px' }}>
-      <h1 style={{ marginBottom: '40px' }}>📚 Welcome to the Book Club Portal by Shiba Books</h1>
+      <img src={SHIBA_LOGO_URL} alt="Shiba Books Logo" style={{ width: '120px', marginBottom: '20px' }} />
+      <h1 style={{ marginBottom: '10px' }}>Welcome to the Book Club Portal</h1>
+      <div style={{ fontSize: '1.2rem', color: '#666', marginBottom: '40px', fontStyle: 'italic' }}>by Shiba Books</div>
       <p style={{ fontSize: '1.2rem', marginBottom: '30px' }}>Please select a book club to visit:</p>
       <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', flexWrap: 'wrap', marginBottom: '60px' }}>
         {CLUBS.map(club => (
@@ -67,7 +100,7 @@ const LandingPage = () => {
               transition: 'transform 0.2s'
             }}>
               <h3 style={{ marginTop: 0 }}>{club.name}</h3>
-              <span style={{ color: '#e67e22', fontWeight: 'bold' }}>Enter Club →</span>
+              <span style={{ color: '#d35400', fontWeight: 'bold' }}>Enter Club →</span>
             </div>
           </Link>
         ))}
@@ -77,17 +110,21 @@ const LandingPage = () => {
         maxWidth: '800px', 
         margin: '0 auto', 
         textAlign: 'left', 
-        backgroundColor: '#f9f9f9', 
-        padding: '30px', 
-        borderRadius: '12px',
-        border: '1px solid #eee'
+        backgroundColor: '#ffffff', 
+        padding: '40px', 
+        borderRadius: '16px',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+        border: '1px solid #f0f0f0',
+        lineHeight: '1.8',
+        color: '#444',
+        fontSize: '0.95rem'
       }}>
-        <h2 style={{ color: '#4a148c', marginTop: 0 }}>About the Book Club Portal by Shiba Books</h2>
+        <h2 style={{ color: '#d35400', marginTop: 0, borderBottom: '2px solid #e67e22', paddingBottom: '10px', display: 'inline-block', marginBottom: '20px' }}>About the Book Club Portal</h2>
         <p>Shiba Books is my volunteer project for book clubs and readers. I designed the Book Club Portal based on what my local book club could use to help choose new books and remember the books we’ve read.</p>
         <p>I can’t predict every issue that may arise, and addressing issues may take time, so please use the site with that in mind.</p>
         <p>All books, lists, and suggestions are created by individual clubs and website users. They reflect the interests of those people only and are not endorsements by me or by other users of the site.</p>
         <p>If something breaks or could be better, I’m always glad to hear about it.</p>
-        <p style={{ fontWeight: 'bold', color: '#e67e22' }}>Happy reading.</p>
+        <p style={{ fontWeight: 'bold', color: '#e67e22', fontSize: '1.1rem', marginTop: '20px' }}>Happy reading. 🐕</p>
       </div>
     </div>
   );
@@ -595,13 +632,16 @@ const BookClub = () => {
           </form>
         )}
 
-        <img 
-          src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=800&q=80" 
-          alt="Books and coffee" 
-          className="header-image" 
-        />
-        <h1>📚 {club.name}</h1>
-        <p>Scheduled books, extra/suggested books, and books we've read.</p>
+        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+          <img 
+            src={SHIBA_LOGO_URL} 
+            alt="Shiba Books Logo" 
+            style={{ width: '80px', height: '80px', objectFit: 'contain' }} 
+          />
+          <h1 style={{ margin: '10px 0' }}>{club.name}</h1>
+          <p style={{ color: '#666' }}>Scheduled books, extra/suggested books, and books we've read.</p>
+        </div>
+
       </header>
 
       {/* Search Section */}
@@ -620,11 +660,11 @@ const BookClub = () => {
 
       {/* Quick Search Buttons */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
-        <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Fiction</button>
-        <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Non-Fiction</button>
-        <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>📖 Browse NYT Book Club Picks</button>
-        <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🕵️ Browse Mystery</button>
-        <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>👤 Browse Biographies</button>
+        <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🏆 Browse NYT Fiction</button>
+        <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🏆 Browse NYT Non-Fiction</button>
+        <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>📖 Browse NYT Book Club Picks</button>
+        <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🕵️ Browse Mystery</button>
+        <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>� Browse Biographies</button>
       </div>
 
       {/* Navigation Tabs */}
@@ -746,10 +786,12 @@ const BookClub = () => {
 
 const App = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <GlobalStyles />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/club/:clubId" element={<BookClub />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
