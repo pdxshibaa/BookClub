@@ -527,7 +527,7 @@ const BookClub = () => {
         
         if (!hasMonth) {
           status = 'suggested';
-        } else if (dateObj > new Date()) {
+        } else if (dateObj >= new Date(new Date().getFullYear(), new Date().getMonth(), 1)) {
           status = 'scheduled';
         }
         // Add slight time offset to preserve order
