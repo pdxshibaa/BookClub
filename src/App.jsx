@@ -36,43 +36,44 @@ const SHIBA_LOGO_URL = shibaLogo;
 
 // Helper to parse date safely for Safari/iOS
 const parseDate = (dateStr) => {
-  if (!dateStr) return new Date(0);
+  if (!dateStr || typeof dateStr !== 'string') return new Date(0);
   
-  // Attempt 1: Specific "Month YYYY" or "Mon-YY" format (e.g., "January 2025", "Jan-26")
-  // This regex is more robust for common spreadsheet date formats
-  const monthYearMatch = dateStr.trim().match(/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[.\s-]*(\d{2,4})$/i);
+  const trimmedDateStr = dateStr.trim();
+
+  // Attempt 1: "Month Year" or "Mon-YY" (e.g., "January 2025", "Jan-26")
+  const monthYearMatch = trimmedDateStr.match(/^([a-zA-Z]+)[.\s-]*(\d{2,4})$/i);
   if (monthYearMatch) {
     const monthName = monthYearMatch[1].toLowerCase().substring(0, 3);
-    let year = parseInt(monthYearMatch[2]);
+    let year = parseInt(monthYearMatch[2], 10);
 
-    // Handle 2-digit years (e.g., "Jan 26" -> 2026)
     if (year < 100) {
-      // Assume 2-digit years are in the 2000s, unless it's too far in the future
-      // For example, '99' -> 1999, '00' -> 2000
-      year = (year < 70) ? (2000 + year) : (1900 + year); // Adjusting for common 2-digit year interpretation
+      year = (year < 70) ? (2000 + year) : (1900 + year);
     }
 
-    const months = {
-      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
-      jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
-    };
+    const months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
     
     if (months[monthName] !== undefined && !isNaN(year)) {
       return new Date(year, months[monthName], 1);
     }
   }
 
-  // Attempt 2: Standard parse (e.g., "YYYY-MM-DD", "MM/DD/YYYY", "Month DD, YYYY")
-  // This is a fallback for formats not caught by the specific regex
-  let date = new Date(dateStr);
-  if (!isNaN(date.getTime())) {
-    // Ensure it's not a date far in the past due to ambiguous parsing (e.g. "26" as year 26 AD)
-    if (date.getFullYear() > 1900) { // Simple check to avoid very old dates from ambiguous parsing
-      return date;
+  // Attempt 2: "MM/YYYY" or "MM-YYYY" (e.g., "01/2025", "1-2025")
+  const numericMonthYearMatch = trimmedDateStr.match(/^(\d{1,2})[\/-](\d{4})$/);
+  if (numericMonthYearMatch) {
+    const month = parseInt(numericMonthYearMatch[1], 10) - 1; // month is 0-indexed
+    const year = parseInt(numericMonthYearMatch[2], 10);
+    if (month >= 0 && month < 12 && year > 1900) {
+        return new Date(year, month, 1);
     }
   }
+
+  // Attempt 3: Fallback to standard parser for formats like "YYYY-MM-DD", "MM/DD/YYYY", "Month DD, YYYY"
+  const date = new Date(trimmedDateStr);
+  if (!isNaN(date.getTime()) && date.getFullYear() > 1900) {
+    return date;
+  }
   
-  return new Date(0);
+  return new Date(0); // Return epoch if all parsing fails
 };
 
 // Inject global styles for the Shiba theme
@@ -171,7 +172,7 @@ const BookClub = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const [activeTab, setActiveTab] = useState('scheduled'); // 'read', 'suggested', 'search'
+  const [activeTab, setActiveTab] = useState(isPeggys ? 'peggys_list' : 'scheduled'); // 'read', 'suggested', 'search'
   const [searchQuery, setSearchQuery] = useState('');
   const [filterQuery, setFilterQuery] = useState(''); // Search within lists
   const [searchResults, setSearchResults] = useState([]);
@@ -537,10 +538,9 @@ const BookClub = () => {
         
         let dateObj = parseDate(monthYear);
         let status = 'read';
-        // Check if a specific month is mentioned (Jan, Feb, etc.)
-        const hasMonth = /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(monthYear);
         
-        if (!hasMonth) {
+        // If parseDate returns the epoch date (or is invalid), it means no valid month/year was found.
+        if (dateObj.getTime() === new Date(0).getTime() || isNaN(dateObj.getTime())) {
           status = 'suggested';
         } else if (dateObj >= new Date(new Date().getFullYear(), new Date().getMonth(), 1)) {
           status = 'scheduled';
@@ -805,7 +805,7 @@ const BookClub = () => {
                   <a href={book.wcclsLink || `https://wccls.bibliocommons.com/v2/search?query=${encodeURIComponent(book.title + (book.author_name ? ' ' + (Array.isArray(book.author_name) ? book.author_name.join(' ') : book.author_name) : ''))}&searchType=smart`} target="_blank" rel="noopener noreferrer" className="book-link">View on WCCLS →</a>
                 )}
                 {(book.multcolibLink || book.title) && (
-                  <a href={book.multcolibLink || `https://multcolib.bibliocommons.com/v2/search?query=${encodeURIComponent(book.title + (book.author_name ? ' ' + (Array.isArray(book.author_name) ? book.author_name.join(' ') : book.author_name) : ''))}&searchType=smart`} target="_blank" rel="noopener noreferrer" className="book-link">View on Multnomah →</a>
+                  <a href={book.multcolibLink || `https://multcolib.bibliocommons.com/v2/search?query=${encodeURIComponent(book.title + (book.author_name ? ' ' + (Array.isArray(book.author_name) ? book.author_name.join(' ') : book.author_name) : ''))}&searchType=smart`} target="_blank" rel="noopener noreferrer" className="book-link">View on MultCoLib →</a>
                 )}
                 
                 <div className="actions">
