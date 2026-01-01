@@ -128,6 +128,10 @@ const BookClub = () => {
 
   // Helper to determine Firestore collection based on club
   const getCollectionRef = () => {
+    if (!db) {
+      console.error("Firestore 'db' is not initialized.");
+      throw new Error("Firestore not initialized");
+    }
     return clubId === 'angelas' 
       ? collection(db, "books") 
       : collection(db, "clubs", clubId, "books");
@@ -144,14 +148,21 @@ const BookClub = () => {
   // 2. Listen for Real-time Data from Firestore
   useEffect(() => {
     if (!clubId) return;
-    const q = query(getCollectionRef(), orderBy("sortDate", "desc"));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const booksData = snapshot.docs.map(doc => ({
-        ...doc.data(),
-        key: doc.id // Use Firestore ID as key
-      }));
-      setMyBooks(booksData);
-    });
+    if (!db) return; // Prevent crash if db is missing
+
+    let unsubscribe = () => {};
+    try {
+      const q = query(getCollectionRef(), orderBy("sortDate", "desc"));
+      unsubscribe = onSnapshot(q, (snapshot) => {
+        const booksData = snapshot.docs.map(doc => ({
+          ...doc.data(),
+          key: doc.id // Use Firestore ID as key
+        }));
+        setMyBooks(booksData);
+      });
+    } catch (error) {
+      console.error("Error setting up Firestore listener:", error);
+    }
     return () => unsubscribe();
   }, [clubId]);
 
@@ -503,28 +514,44 @@ const BookClub = () => {
       books = searchResults;
     } else {
       // Filter by status and local search query
-      books = myBooks.filter(b => 
-        b.status === activeTab && 
-        (
-          (b.title && b.title.toLowerCase().includes(filterQuery.toLowerCase())) ||
-          (Array.isArray(b.author_name) ? b.author_name.join(' ') : String(b.author_name || '')).toLowerCase().includes(filterQuery.toLowerCase())
-        )
-      );
+      books = myBooks.filter(b => {
+        if (!b) return false;
+        const matchesStatus = b.status === activeTab;
+        const title = b.title ? b.title.toLowerCase() : '';
+        const author = Array.isArray(b.author_name) 
+          ? b.author_name.join(' ').toLowerCase() 
+          : String(b.author_name || '').toLowerCase();
+        const query = filterQuery.toLowerCase();
+        
+        return matchesStatus && (title.includes(query) || author.includes(query));
+      });
       
       if (activeTab === 'scheduled') {
         // Earliest to latest for Scheduled
-        books.sort((a, b) => new Date(a.sortDate) - new Date(b.sortDate));
+        books.sort((a, b) => (new Date(a.sortDate || 0) - new Date(b.sortDate || 0)));
       } else {
         // Latest to earliest for Read/Suggested
         books.sort((a, b) => {
-          return new Date(b.sortDate) - new Date(a.sortDate);
+          return (new Date(b.sortDate || 0) - new Date(a.sortDate || 0));
         });
       }
     }
     return books;
   };
 
-  if (!club) return null;
+  if (!club) {
+    return <div className="app-container" style={{textAlign: 'center', padding: '50px'}}>Loading club or redirecting...</div>;
+  }
+
+  if (!db) {
+    return (
+      <div className="app-container" style={{textAlign: 'center', padding: '50px', color: 'red'}}>
+        <h2>Configuration Error</h2>
+        <p>Firebase Database (db) is not initialized.</p>
+        <p>Please check your <code>firebase.js</code> file and console logs.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="app-container">
