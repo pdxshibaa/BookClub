@@ -53,54 +53,59 @@ const parseDate = (dateStr) => {
 const GlobalStyles = () => (
   <style>{`
     body {
-      background-color: #fffdf5; /* Cream background */
-      color: #2c3e50;
+      background-color: #ffffff; /* White background */
+      color: #333333;
     }
     h1, h2, h3 {
-      color: #d35400 !important; /* Burnt Orange */
+      color: #4a148c !important; /* Purple */
     }
     .tab-btn {
-      border: 1px solid #e67e22 !important;
-      color: #d35400 !important;
+      border: 1px solid #663399 !important;
+      color: #663399 !important;
       background: white !important;
     }
     .tab-btn.active {
-      background-color: #e67e22 !important;
+      background-color: #663399 !important;
       color: white !important;
     }
     .action-btn {
-      background-color: #e67e22 !important;
+      background-color: #663399 !important;
     }
     .action-btn.btn-suggest {
-      background-color: #f39c12 !important;
+      background-color: #8e44ad !important;
       color: white !important;
+    }
+    .club-card {
+      background-color: white;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+    .club-card:hover {
+      background-color: #f3e5f5 !important;
+      transform: translateY(-5px);
     }
   `}</style>
 );
 
 const LandingPage = () => {
   return (
-    <div className="app-container" style={{ textAlign: 'center', padding: '50px 20px' }}>
-      <img src={SHIBA_LOGO_URL} alt="Shiba Books Logo" style={{ width: '120px', marginBottom: '20px' }} />
+    <div className="app-container" style={{ textAlign: 'center', padding: '30px 20px' }}>
       <h1 style={{ marginBottom: '10px' }}>Welcome to the Book Club Portal</h1>
-      <div style={{ fontSize: '1.2rem', color: '#666', marginBottom: '40px', fontStyle: 'italic' }}>by Shiba Books</div>
-      <p style={{ fontSize: '1.2rem', marginBottom: '30px' }}>Please select a book club to visit:</p>
+      <img src={SHIBA_LOGO_URL} alt="Shiba Books Logo" style={{ width: '120px', marginBottom: '5px' }} />
+      <p style={{ fontSize: '1.2rem', marginBottom: '20px' }}>Please select a book club to visit:</p>
       <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', flexWrap: 'wrap', marginBottom: '60px' }}>
         {CLUBS.map(club => (
           <Link key={club.id} to={`/club/${club.id}`} style={{ textDecoration: 'none' }}>
-            <div style={{ 
+            <div className="club-card" style={{ 
               border: '1px solid #ddd', 
               borderRadius: '12px', 
               padding: '30px', 
               width: '220px',
-              backgroundColor: 'white',
               boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
               cursor: 'pointer',
-              color: '#333',
-              transition: 'transform 0.2s'
+              color: '#333'
             }}>
               <h3 style={{ marginTop: 0 }}>{club.name}</h3>
-              <span style={{ color: '#d35400', fontWeight: 'bold' }}>Enter Club →</span>
+              <span style={{ color: '#663399', fontWeight: 'bold' }}>Enter Club →</span>
             </div>
           </Link>
         ))}
@@ -109,22 +114,20 @@ const LandingPage = () => {
       <div style={{ 
         maxWidth: '800px', 
         margin: '0 auto', 
-        textAlign: 'left', 
-        backgroundColor: '#ffffff', 
-        padding: '40px', 
+        textAlign: 'center', 
+        backgroundColor: '#f3e5f5', 
+        padding: '20px', 
         borderRadius: '16px',
         boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
         border: '1px solid #f0f0f0',
         lineHeight: '1.8',
         color: '#444',
-        fontSize: '0.95rem'
+        fontSize: '0.75rem'
       }}>
-        <h2 style={{ color: '#d35400', marginTop: 0, borderBottom: '2px solid #e67e22', paddingBottom: '10px', display: 'inline-block', marginBottom: '20px' }}>About the Book Club Portal</h2>
-        <p>Shiba Books is my volunteer project for book clubs and readers. I designed the Book Club Portal based on what my local book club could use to help choose new books and remember the books we’ve read.</p>
-        <p>I can’t predict every issue that may arise, and addressing issues may take time, so please use the site with that in mind.</p>
-        <p>All books, lists, and suggestions are created by individual clubs and website users. They reflect the interests of those people only and are not endorsements by me or by other users of the site.</p>
-        <p>If something breaks or could be better, I’m always glad to hear about it.</p>
-        <p style={{ fontWeight: 'bold', color: '#e67e22', fontSize: '1.1rem', marginTop: '20px' }}>Happy reading. 🐕</p>
+        <h2 style={{ color: '#4a148c', marginTop: 0, borderBottom: '2px solid #663399', paddingBottom: '5px', display: 'inline-block', marginBottom: '10px' }}>About the Book Club Portal</h2>
+        <p>I designed the Book Club Portal so my local book club could use to help choose new books and remember the books we’ve read. I can’t predict every issue that may arise, and addressing issues may take time, so please use this site with that in mind. All books, lists, and suggestions are created by the book clubs and their members. They reflect the interests of those people only and are not endorsements by me or by other users of the site.</p>
+        <p>If something breaks or could be better, or you have a book club to add to the portal, I’m glad to hear about it.</p>
+        <p style={{ fontWeight: 'bold', color: '#663399', fontSize: '1.1rem', marginTop: '10px' }}>Happy reading. 🐕</p>
       </div>
     </div>
   );
@@ -134,6 +137,7 @@ const BookClub = () => {
   const { clubId } = useParams();
   const navigate = useNavigate();
   const club = CLUBS.find(c => c.id === clubId);
+  const isPeggys = clubId === 'peggys';
 
   // State for books and UI
   const [user, setUser] = useState(null); // Logged in user
@@ -349,7 +353,7 @@ const BookClub = () => {
     }
 
     if (status !== 'suggested' && !isAdmin(user)) {
-      alert("Only admins can add to the Read or Scheduled lists.");
+      alert("Only admins can add to this list.");
       return;
     }
 
@@ -549,6 +553,19 @@ const BookClub = () => {
     let books = [];
     if (activeTab === 'search') {
       books = searchResults;
+    } else if (isPeggys) {
+      // Peggy's Club: Show all books in one list
+      books = myBooks.filter(b => {
+        if (!b) return false;
+        const title = b.title ? b.title.toLowerCase() : '';
+        const author = Array.isArray(b.author_name) 
+          ? b.author_name.join(' ').toLowerCase() 
+          : String(b.author_name || '').toLowerCase();
+        const query = filterQuery.toLowerCase();
+        return title.includes(query) || author.includes(query);
+      });
+      // Sort by sortDate descending (newest first)
+      books.sort((a, b) => (new Date(b.sortDate || 0) - new Date(a.sortDate || 0)));
     } else {
       // Filter by status and local search query
       books = myBooks.filter(b => {
@@ -639,7 +656,11 @@ const BookClub = () => {
             style={{ width: '80px', height: '80px', objectFit: 'contain' }} 
           />
           <h1 style={{ margin: '10px 0' }}>{club.name}</h1>
-          <p style={{ color: '#666' }}>Scheduled books, extra/suggested books, and books we've read.</p>
+          <p style={{ color: '#666' }}>
+            {isPeggys 
+              ? <>My cousin Peggy loved to read and introduced many people to good books.<br />When I need a good book, I can always find one on her list.</>
+              : "Scheduled books, extra/suggested books, and books we've read."}
+          </p>
         </div>
 
       </header>
@@ -660,34 +681,44 @@ const BookClub = () => {
 
       {/* Quick Search Buttons */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
-        <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🏆 Browse NYT Fiction</button>
-        <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🏆 Browse NYT Non-Fiction</button>
-        <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>📖 Browse NYT Book Club Picks</button>
-        <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>🕵️ Browse Mystery</button>
-        <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>� Browse Biographies</button>
-        <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#ffe0b2', color: '#e65100' }}>� Browse Biographies</button>
+        <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Fiction</button>
+        <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Non-Fiction</button>
+        <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>📖 Browse NYT Book Club Picks</button>
+        <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🕵️ Browse Mystery</button>
+        <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>👤 Browse Biographies</button>
       </div>
 
       {/* Navigation Tabs */}
       <div className="tabs">
-        <button 
-          className={`tab-btn ${activeTab === 'scheduled' ? 'active' : ''}`}
-          onClick={() => setActiveTab('scheduled')}
-        >
-          Scheduled 📅 Books ({myBooks.filter(b => b.status === 'scheduled').length})
-        </button>
-        <button 
-          className={`tab-btn ${activeTab === 'suggested' ? 'active' : ''}`}
-          onClick={() => setActiveTab('suggested')}
-        >
-          💡 Suggested and Extras ({myBooks.filter(b => b.status === 'suggested').length})
-        </button>
-        <button 
-          className={`tab-btn ${activeTab === 'read' ? 'active' : ''}`}
-          onClick={() => setActiveTab('read')}
-        >
-          📚Books We've Read ({myBooks.filter(b => b.status === 'read').length})
-        </button>
+        {isPeggys ? (
+          <button 
+            className={`tab-btn ${activeTab !== 'search' ? 'active' : ''}`}
+            onClick={() => setActiveTab('peggys_list')}
+          >
+            Peggy's Book List ({myBooks.length})
+          </button>
+        ) : (
+          <>
+            <button 
+              className={`tab-btn ${activeTab === 'scheduled' ? 'active' : ''}`}
+              onClick={() => setActiveTab('scheduled')}
+            >
+              Scheduled 📅 Books ({myBooks.filter(b => b.status === 'scheduled').length})
+            </button>
+            <button 
+              className={`tab-btn ${activeTab === 'suggested' ? 'active' : ''}`}
+              onClick={() => setActiveTab('suggested')}
+            >
+              💡 Suggested and Extras ({myBooks.filter(b => b.status === 'suggested').length})
+            </button>
+            <button 
+              className={`tab-btn ${activeTab === 'read' ? 'active' : ''}`}
+              onClick={() => setActiveTab('read')}
+            >
+              📚Books We've Read ({myBooks.filter(b => b.status === 'read').length})
+            </button>
+          </>
+        )}
         {(searchResults.length > 0 || activeTab === 'search') && (
           <button 
             className={`tab-btn ${activeTab === 'search' ? 'active' : ''}`}
@@ -703,7 +734,7 @@ const BookClub = () => {
         <input 
           type="text" 
           className="filter-input"
-          placeholder={`Filter ${activeTab} books...`}
+          placeholder={isPeggys ? "Filter Peggy's books..." : `Filter ${activeTab} books...`}
           value={filterQuery}
           onChange={(e) => setFilterQuery(e.target.value)}
         />
@@ -750,17 +781,27 @@ const BookClub = () => {
                 <div className="actions">
                   {activeTab === 'search' && (
                     <>
-                      <button className="action-btn btn-suggest" onClick={() => addBookToFirebase(book, 'suggested')}>
-                        + Add to Suggestions
-                      </button>
-                      {isAdmin(user) && (
+                      {isPeggys ? (
+                        isAdmin(user) && (
+                          <button className="action-btn btn-suggest" onClick={() => addBookToFirebase(book, 'peggys_list')}>
+                            + Add to List
+                          </button>
+                        )
+                      ) : (
                         <>
-                          <button className="action-btn btn-read" onClick={() => addBookToFirebase(book, 'read')} style={{ marginTop: '5px' }}>
-                            + Add to Read
+                          <button className="action-btn btn-suggest" onClick={() => addBookToFirebase(book, 'suggested')}>
+                            + Add to Suggestions
                           </button>
-                          <button className="action-btn btn-suggest" style={{ backgroundColor: '#8e44ad', marginTop: '5px' }} onClick={() => addBookToFirebase(book, 'scheduled')}>
-                            + Add to Scheduled
-                          </button>
+                          {isAdmin(user) && (
+                            <>
+                              <button className="action-btn btn-read" onClick={() => addBookToFirebase(book, 'read')} style={{ marginTop: '5px' }}>
+                                + Add to Read
+                              </button>
+                              <button className="action-btn btn-suggest" style={{ backgroundColor: '#8e44ad', marginTop: '5px' }} onClick={() => addBookToFirebase(book, 'scheduled')}>
+                                + Add to Scheduled
+                              </button>
+                            </>
+                          )}
                         </>
                       )}
                     </>
