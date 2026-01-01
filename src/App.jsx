@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
 import { db, auth } from './firebase';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
@@ -6,6 +7,16 @@ import './App.css';
 
 // TODO: Add the email addresses of admins who are allowed to add Read/Scheduled books
 const ADMIN_EMAILS = ["sharon@tutorshiba.com"];
+const CLUBS = [
+  { id: 'angelas', name: "Angela's Book Club" },
+  { id: 'um-pdx', name: "U-M Club of PDX" },
+  { id: 'peggys', name: "Peggy's Books" }
+];
+
+const ADMIN_PERMISSIONS = {
+  "sharon@tutorshiba.com": ["angelas", "um-pdx", "peggys"]
+};
+
 const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1uVwfBjOxbpjiKBwH7-Rfakkgr3lu-krG3EcdzrMEmW4/export?format=csv";
 const NYT_API_KEY = import.meta.env.VITE_NYT_API_KEY;
 const GOOGLE_BOOKS_API_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
@@ -36,7 +47,57 @@ const parseDate = (dateStr) => {
   return new Date(0);
 };
 
-const App = () => {
+const LandingPage = () => {
+  return (
+    <div className="app-container" style={{ textAlign: 'center', padding: '50px 20px' }}>
+      <h1 style={{ marginBottom: '40px' }}>📚 Welcome to the Book Club Portal by Shiba Books</h1>
+      <p style={{ fontSize: '1.2rem', marginBottom: '30px' }}>Please select a book club to visit:</p>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', flexWrap: 'wrap', marginBottom: '60px' }}>
+        {CLUBS.map(club => (
+          <Link key={club.id} to={`/club/${club.id}`} style={{ textDecoration: 'none' }}>
+            <div style={{ 
+              border: '1px solid #ddd', 
+              borderRadius: '12px', 
+              padding: '30px', 
+              width: '220px',
+              backgroundColor: 'white',
+              boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+              cursor: 'pointer',
+              color: '#333',
+              transition: 'transform 0.2s'
+            }}>
+              <h3 style={{ marginTop: 0 }}>{club.name}</h3>
+              <span style={{ color: '#e67e22', fontWeight: 'bold' }}>Enter Club →</span>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <div style={{ 
+        maxWidth: '800px', 
+        margin: '0 auto', 
+        textAlign: 'left', 
+        backgroundColor: '#f9f9f9', 
+        padding: '30px', 
+        borderRadius: '12px',
+        border: '1px solid #eee'
+      }}>
+        <h2 style={{ color: '#4a148c', marginTop: 0 }}>About the Book Club Portal by Shiba Books</h2>
+        <p>Shiba Books is my volunteer project for book clubs and readers. I designed the Book Club Portal based on what my local book club could use to help choose new books and remember the books we’ve read.</p>
+        <p>I can’t predict every issue that may arise, and addressing issues may take time, so please use the site with that in mind.</p>
+        <p>All books, lists, and suggestions are created by individual clubs and website users. They reflect the interests of those people only and are not endorsements by me or by other users of the site.</p>
+        <p>If something breaks or could be better, I’m always glad to hear about it.</p>
+        <p style={{ fontWeight: 'bold', color: '#e67e22' }}>Happy reading.</p>
+      </div>
+    </div>
+  );
+};
+
+const BookClub = () => {
+  const { clubId } = useParams();
+  const navigate = useNavigate();
+  const club = CLUBS.find(c => c.id === clubId);
+
   // State for books and UI
   const [user, setUser] = useState(null); // Logged in user
   const [showLogin, setShowLogin] = useState(false);
@@ -52,9 +113,24 @@ const App = () => {
   // State for books (synced with Firebase)
   const [myBooks, setMyBooks] = useState([]);
 
+  // Redirect if invalid club
+  useEffect(() => {
+    if (!club) navigate('/');
+  }, [club, navigate, clubId]);
+
   // Helper to check if user is admin
   const isAdmin = (currentUser) => {
     return currentUser && ADMIN_EMAILS.some(email => email.toLowerCase() === currentUser.email.toLowerCase());
+    return currentUser && 
+           ADMIN_PERMISSIONS[currentUser.email.toLowerCase()] && 
+           ADMIN_PERMISSIONS[currentUser.email.toLowerCase()].includes(clubId);
+  };
+
+  // Helper to determine Firestore collection based on club
+  const getCollectionRef = () => {
+    return clubId === 'angelas' 
+      ? collection(db, "books") 
+      : collection(db, "clubs", clubId, "books");
   };
 
   // 1. Listen for Authentication State Changes
@@ -67,7 +143,8 @@ const App = () => {
 
   // 2. Listen for Real-time Data from Firestore
   useEffect(() => {
-    const q = query(collection(db, "books"), orderBy("sortDate", "desc"));
+    if (!clubId) return;
+    const q = query(getCollectionRef(), orderBy("sortDate", "desc"));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const booksData = snapshot.docs.map(doc => ({
         ...doc.data(),
@@ -76,7 +153,7 @@ const App = () => {
       setMyBooks(booksData);
     });
     return () => unsubscribe();
-  }, []);
+  }, [clubId]);
 
   // Handle Login
   const handleLogin = async (e) => {
@@ -228,7 +305,8 @@ const App = () => {
       return;
     }
 
-    if (window.confirm(`Add "${book.title}" to the ${status} list?`)) {
+    const confirmMsg = `You are adding "${book.title}" to the ${status} list for:\n\n📘 ${club.name}\n\nIs this the correct club?`;
+    if (window.confirm(confirmMsg)) {
       let displayDate = status === 'read' ? new Date().toLocaleDateString() : '';
       let sortDate = new Date().toISOString();
       let proposer = user.email.split('@')[0];
@@ -251,7 +329,7 @@ const App = () => {
       if (inputComments !== null) comments = inputComments;
 
       try {
-        await addDoc(collection(db, "books"), {
+        await addDoc(getCollectionRef(), {
           title: book.title,
           author_name: book.author_name,
           coverUrl: book.coverUrl || null,
@@ -273,6 +351,8 @@ const App = () => {
         console.error("Error adding book: ", e);
         alert("Error adding book.");
       }
+    } else {
+      alert("Action cancelled.\n\nIf you are in the wrong club, please click '← Back to Clubs' at the top left to return to the main menu.");
     }
   };
 
@@ -298,7 +378,7 @@ const App = () => {
     }
 
     try {
-      const bookRef = doc(db, "books", book.key);
+      const bookRef = doc(getCollectionRef(), book.key);
       await updateDoc(bookRef, {
         displayDate: newDisplayDate,
         proposer: newProposer,
@@ -315,7 +395,7 @@ const App = () => {
   const removeBook = async (bookKey) => {
     if (!user || !isAdmin(user)) return;
     if (window.confirm("Are you sure you want to delete this book?")) {
-      await deleteDoc(doc(db, "books", bookKey));
+      await deleteDoc(doc(getCollectionRef(), bookKey));
     }
   };
 
@@ -402,7 +482,7 @@ const App = () => {
           attemptedV2: false
         };
 
-        batchPromises.push(addDoc(collection(db, "books"), bookData));
+        batchPromises.push(addDoc(getCollectionRef(), bookData));
         count++;
       }
 
@@ -444,10 +524,16 @@ const App = () => {
     return books;
   };
 
+  if (!club) return null;
+
   return (
     <div className="app-container">
       <header>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', alignItems: 'center' }}>
+          <button onClick={() => navigate('/')} style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#555', fontSize: '1rem' }}>
+            ← Back to Clubs
+          </button>
           {user ? (
             <div style={{ fontSize: '0.9rem' }}>
               Logged in as {user.email} 
@@ -489,6 +575,7 @@ const App = () => {
           className="header-image" 
         />
         <h1>📚 Book Club Tracker</h1>
+        <h1>📚 {club.name}</h1>
         <p>Scheduled books, extra/suggested books, and books we've read.</p>
       </header>
 
@@ -629,6 +716,17 @@ const App = () => {
         )}
       </div>
     </div>
+  );
+};
+
+const App = () => {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/club/:clubId" element={<BookClub />} />
+      </Routes>
+    </BrowserRouter>
   );
 };
 
