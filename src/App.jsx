@@ -38,19 +38,18 @@ const SHIBA_LOGO_URL = shibaLogo;
 const parseDate = (dateStr) => {
   if (!dateStr) return new Date(0);
   
-  // Try standard parse first
-  let date = new Date(dateStr);
-  if (!isNaN(date.getTime())) return date;
-
-  // Handle "Month Year" format manually (e.g., "September 2025")
-  const parts = dateStr.trim().split(/[\s-]+/);
-  if (parts.length >= 2) {
-    const monthName = parts[0].toLowerCase().substring(0, 3);
-    let year = parseInt(parts[parts.length - 1]);
+  // Attempt 1: Specific "Month YYYY" or "Mon-YY" format (e.g., "January 2025", "Jan-26")
+  // This regex is more robust for common spreadsheet date formats
+  const monthYearMatch = dateStr.trim().match(/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[.\s-]*(\d{2,4})$/i);
+  if (monthYearMatch) {
+    const monthName = monthYearMatch[1].toLowerCase().substring(0, 3);
+    let year = parseInt(monthYearMatch[2]);
 
     // Handle 2-digit years (e.g., "Jan 26" -> 2026)
     if (year < 100) {
-      year += 2000;
+      // Assume 2-digit years are in the 2000s, unless it's too far in the future
+      // For example, '99' -> 1999, '00' -> 2000
+      year = (year < 70) ? (2000 + year) : (1900 + year); // Adjusting for common 2-digit year interpretation
     }
 
     const months = {
@@ -60,6 +59,16 @@ const parseDate = (dateStr) => {
     
     if (months[monthName] !== undefined && !isNaN(year)) {
       return new Date(year, months[monthName], 1);
+    }
+  }
+
+  // Attempt 2: Standard parse (e.g., "YYYY-MM-DD", "MM/DD/YYYY", "Month DD, YYYY")
+  // This is a fallback for formats not caught by the specific regex
+  let date = new Date(dateStr);
+  if (!isNaN(date.getTime())) {
+    // Ensure it's not a date far in the past due to ambiguous parsing (e.g. "26" as year 26 AD)
+    if (date.getFullYear() > 1900) { // Simple check to avoid very old dates from ambiguous parsing
+      return date;
     }
   }
   
