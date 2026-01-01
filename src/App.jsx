@@ -9,16 +9,27 @@ import shibaLogo from './assets/shiba-books-logo.png';
 // TODO: Add the email addresses of admins who are allowed to add Read/Scheduled books
 const ADMIN_EMAILS = ["sharon@tutorshiba.com"];
 const CLUBS = [
-  { id: 'angelas', name: "Angela's Book Club" },
-  { id: 'um-pdx', name: "U-M Club of PDX" },
-  { id: 'peggys', name: "Peggy's Books" }
+  { 
+    id: 'angelas', 
+    name: "Angela's Book Club",
+    sheetUrl: "https://docs.google.com/spreadsheets/d/1uVwfBjOxbpjiKBwH7-Rfakkgr3lu-krG3EcdzrMEmW4/export?format=csv"
+  },
+  { 
+    id: 'um-pdx', 
+    name: "U-M Club of PDX",
+    sheetUrl: "https://docs.google.com/spreadsheets/d/1muayA4NBsVt1t9WEX9GAAnkVpQN5-RJOdb3eJPHlIrM/export?format=csv"
+  },
+  { 
+    id: 'peggys', 
+    name: "Peggy's Books",
+    sheetUrl: "https://docs.google.com/spreadsheets/d/1aiot7Ht3RfslIlLefEc5FnY5NXZKyd_KWqRj8hKRqxI/export?format=csv"
+  }
 ];
 
 const ADMIN_PERMISSIONS = {
   "sharon@tutorshiba.com": ["angelas", "um-pdx", "peggys"]
 };
 
-const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1uVwfBjOxbpjiKBwH7-Rfakkgr3lu-krG3EcdzrMEmW4/export?format=csv";
 const NYT_API_KEY = import.meta.env.VITE_NYT_API_KEY;
 const GOOGLE_BOOKS_API_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
 const SHIBA_LOGO_URL = shibaLogo;
@@ -454,11 +465,15 @@ const BookClub = () => {
   // Action: Migrate data from Google Sheet to Firebase (Admin only)
   const migrateFromGoogleSheet = async () => {
     if (!user || !isAdmin(user)) return;
+    if (!club.sheetUrl) {
+      alert("No Google Sheet configured for this club.");
+      return;
+    }
     if (!window.confirm("Import new books from Google Sheet?")) return;
 
     setIsLoading(true);
     try {
-      const res = await fetch(GOOGLE_SHEET_CSV_URL);
+      const res = await fetch(club.sheetUrl);
       const text = await res.text();
       const allRows = text.split('\n');
       if (allRows.length < 2) throw new Error("No data found");
