@@ -173,6 +173,7 @@ const BookClub = () => {
   const [password, setPassword] = useState('');
 
   const [activeTab, setActiveTab] = useState(isPeggys ? 'peggys_list' : 'scheduled'); // 'read', 'suggested', 'search'
+  const [sortOrder, setSortOrder] = useState(isPeggys ? 'title_asc' : 'date_asc'); // 'date_desc', 'date_asc', 'author_asc'
   const [searchQuery, setSearchQuery] = useState('');
   const [filterQuery, setFilterQuery] = useState(''); // Search within lists
   const [searchResults, setSearchResults] = useState([]);
@@ -233,6 +234,17 @@ const BookClub = () => {
     }
     return () => unsubscribe();
   }, [clubId]);
+
+  // Reset sort order to sensible defaults when tab changes
+  useEffect(() => {
+    if (activeTab === 'scheduled') {
+      setSortOrder('date_asc'); // Default: Oldest/Earliest first for scheduled
+    } else if (activeTab === 'peggys_list') {
+      setSortOrder('title_asc');
+    } else {
+      setSortOrder('date_desc'); // Default: Newest/Most Recent first for others
+    }
+  }, [activeTab]);
 
   // Handle Login
   const handleLogin = async (e) => {
@@ -376,6 +388,11 @@ const BookClub = () => {
     if (!user) {
       alert("Please log in to add books!");
       setShowLogin(true);
+      return;
+    }
+
+    if (isPeggys && !isAdmin(user)) {
+      alert("Only admins can add to Peggy's Books.");
       return;
     }
 
@@ -581,9 +598,12 @@ const BookClub = () => {
   // Filter books based on active tab
   const getDisplayBooks = () => {
     let books = [];
+    
     if (activeTab === 'search') {
-      books = searchResults;
-    } else if (isPeggys) {
+      return searchResults;
+    }
+
+    if (isPeggys) {
       // Peggy's Club: Show all books in one list
       books = myBooks.filter(b => {
         if (!b) return false;
@@ -594,8 +614,6 @@ const BookClub = () => {
         const query = filterQuery.toLowerCase();
         return title.includes(query) || author.includes(query);
       });
-      // Sort by sortDate descending (newest first)
-      books.sort((a, b) => (new Date(b.sortDate || 0) - new Date(a.sortDate || 0)));
     } else {
       // Filter by status and local search query
       books = myBooks.filter(b => {
@@ -609,17 +627,28 @@ const BookClub = () => {
         
         return matchesStatus && (title.includes(query) || author.includes(query));
       });
-      
-      if (activeTab === 'scheduled') {
-        // Earliest to latest for Scheduled
-        books.sort((a, b) => (new Date(a.sortDate || 0) - new Date(b.sortDate || 0)));
-      } else {
-        // Latest to earliest for Read/Suggested
-        books.sort((a, b) => {
-          return (new Date(b.sortDate || 0) - new Date(a.sortDate || 0));
-        });
-      }
     }
+
+    // Apply Sorting
+    books.sort((a, b) => {
+      if (sortOrder === 'date_desc') {
+        // Most Recent First
+        return (new Date(b.sortDate || 0) - new Date(a.sortDate || 0));
+      } else if (sortOrder === 'date_asc') {
+        // Oldest First (More recent last)
+        return (new Date(a.sortDate || 0) - new Date(b.sortDate || 0));
+      } else if (sortOrder === 'author_asc') {
+        // Alphabetical by Author
+        const authorA = Array.isArray(a.author_name) ? a.author_name.join(' ') : (a.author_name || '');
+        const authorB = Array.isArray(b.author_name) ? b.author_name.join(' ') : (b.author_name || '');
+        return authorA.localeCompare(authorB);
+      } else if (sortOrder === 'title_asc') {
+        // Alphabetical by Title
+        return (a.title || '').localeCompare(b.title || '');
+      }
+      return 0;
+    });
+
     return books;
   };
 
@@ -761,13 +790,26 @@ const BookClub = () => {
 
       {/* Local Filter Input (Only show when not searching API) */}
       {activeTab !== 'search' && (
-        <input 
-          type="text" 
-          className="filter-input"
-          placeholder={isPeggys ? "Filter Peggy's books..." : `Filter ${activeTab} books...`}
-          value={filterQuery}
-          onChange={(e) => setFilterQuery(e.target.value)}
-        />
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px', maxWidth: '600px', margin: '0 auto 2rem auto' }}>
+          <input 
+            type="text" 
+            className="filter-input"
+            placeholder={isPeggys ? "Filter Peggy's books..." : `Filter ${activeTab} books...`}
+            value={filterQuery}
+            onChange={(e) => setFilterQuery(e.target.value)}
+            style={{ margin: 0, flex: 1 }}
+          />
+          <select 
+            value={sortOrder} 
+            onChange={(e) => setSortOrder(e.target.value)}
+            style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid #ccc', backgroundColor: 'white', cursor: 'pointer' }}
+          >
+            <option value="date_desc">Most Recent First</option>
+            <option value="date_asc">Oldest First</option>
+            <option value="author_asc">Author (A-Z)</option>
+            <option value="title_asc">Title (A-Z)</option>
+          </select>
+        </div>
       )}
 
       {/* Book Grid */}
