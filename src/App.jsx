@@ -46,7 +46,13 @@ const parseDate = (dateStr) => {
   const parts = dateStr.trim().split(/[\s-]+/);
   if (parts.length >= 2) {
     const monthName = parts[0].toLowerCase().substring(0, 3);
-    const year = parseInt(parts[parts.length - 1]);
+    let year = parseInt(parts[parts.length - 1]);
+
+    // Handle 2-digit years (e.g., "Jan 26" -> 2026)
+    if (year < 100) {
+      year += 2000;
+    }
+
     const months = {
       jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
       jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
