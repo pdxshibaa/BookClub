@@ -120,7 +120,6 @@ const BookClub = () => {
 
   // Helper to check if user is admin
   const isAdmin = (currentUser) => {
-    return currentUser && ADMIN_EMAILS.some(email => email.toLowerCase() === currentUser.email.toLowerCase());
     return currentUser && 
            ADMIN_PERMISSIONS[currentUser.email.toLowerCase()] && 
            ADMIN_PERMISSIONS[currentUser.email.toLowerCase()].includes(clubId);
@@ -529,7 +528,6 @@ const BookClub = () => {
   return (
     <div className="app-container">
       <header>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', alignItems: 'center' }}>
           <button onClick={() => navigate('/')} style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#555', fontSize: '1rem' }}>
             ← Back to Clubs
@@ -574,7 +572,6 @@ const BookClub = () => {
           alt="Books and coffee" 
           className="header-image" 
         />
-        <h1>📚 Book Club Tracker</h1>
         <h1>📚 {club.name}</h1>
         <p>Scheduled books, extra/suggested books, and books we've read.</p>
       </header>
