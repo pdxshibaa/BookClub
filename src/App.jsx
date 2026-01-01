@@ -121,6 +121,7 @@ const BookClub = () => {
   // Helper to check if user is admin
   const isAdmin = (currentUser) => {
     return currentUser && 
+           currentUser.email && 
            ADMIN_PERMISSIONS[currentUser.email.toLowerCase()] && 
            ADMIN_PERMISSIONS[currentUser.email.toLowerCase()].includes(clubId);
   };
@@ -308,7 +309,7 @@ const BookClub = () => {
     if (window.confirm(confirmMsg)) {
       let displayDate = status === 'read' ? new Date().toLocaleDateString() : '';
       let sortDate = new Date().toISOString();
-      let proposer = user.email.split('@')[0];
+      let proposer = user.email ? user.email.split('@')[0] : 'Unknown';
       let comments = '';
 
       // Always prompt for details
@@ -505,8 +506,8 @@ const BookClub = () => {
       books = myBooks.filter(b => 
         b.status === activeTab && 
         (
-          b.title.toLowerCase().includes(filterQuery.toLowerCase()) ||
-          (Array.isArray(b.author_name) ? b.author_name.join(' ') : (b.author_name || '')).toLowerCase().includes(filterQuery.toLowerCase())
+          (b.title && b.title.toLowerCase().includes(filterQuery.toLowerCase())) ||
+          (Array.isArray(b.author_name) ? b.author_name.join(' ') : String(b.author_name || '')).toLowerCase().includes(filterQuery.toLowerCase())
         )
       );
       
