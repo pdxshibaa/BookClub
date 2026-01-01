@@ -385,12 +385,6 @@ const BookClub = () => {
 
   // Action: Add book to Firestore
   const addBookToFirebase = async (book, status = 'suggested') => {
-    if (!user) {
-      alert("Please log in to add books!");
-      setShowLogin(true);
-      return;
-    }
-
     if (isPeggys && !isAdmin(user)) {
       alert("Only admins can add to Peggy's Books.");
       return;
@@ -405,7 +399,7 @@ const BookClub = () => {
     if (window.confirm(confirmMsg)) {
       let displayDate = status === 'read' ? new Date().toLocaleDateString() : '';
       let sortDate = new Date().toISOString();
-      let proposer = user.email ? user.email.split('@')[0] : 'Unknown';
+      let proposer = (user && user.email) ? user.email.split('@')[0] : 'Guest';
       let comments = '';
 
       // Always prompt for details
@@ -740,11 +734,25 @@ const BookClub = () => {
 
       {/* Quick Search Buttons */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
-        <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Fiction</button>
-        <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Non-Fiction</button>
-        <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>📖 Browse NYT Book Club Picks</button>
-        <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🕵️ Browse Mystery</button>
-        <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>👤 Browse Biographies</button>
+        {clubId === 'um-pdx' ? (
+          <>
+            <a href="https://michigantoday.umich.edu/alumni/books" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>〽️ Michigan Today Books</a>
+            <a href="https://press.uchicago.edu/ucp/books/affiliations/af16142424.html" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>📚 UChicago Press (UM)</a>
+            <a href="https://lsa.umich.edu/writers/alumni-friends/alumni-books.html" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>🎓 LSA Alumni Books</a>
+            <a href="https://alumni.umich.edu/?taxonomy=notable-alumni-category&term=writers-poets" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>✍️ Notable Alumni Writers</a>
+            <div style={{ flexBasis: '100%', height: 0 }}></div>
+            <a href="https://wccls.bibliocommons.com/v2/list/display/1303184917/1933421229" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>🌲 Local PNW Books</a>
+            <a href="https://www.eugenecascadescoast.org/blog/post/books/" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>🏔️ Eugene/Cascades Books</a>
+          </>
+        ) : (
+          <>
+            <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Fiction</button>
+            <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Non-Fiction</button>
+            <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>📖 Browse NYT Book Club Picks</button>
+            <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🕵️ Browse Mystery</button>
+            <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>👤 Browse Biographies</button>
+          </>
+        )}
       </div>
 
       {/* Navigation Tabs */}
