@@ -50,6 +50,15 @@ h1 {
   color: white;
 }
 
+/* External Link Buttons (overrides tab-btn defaults) */
+.tab-btn-external {
+  font-size: 0.85rem !important;
+  padding: 0.5rem 1rem !important;
+  background: #e1bee7 !important;
+  color: #4a148c !important;
+  text-decoration: none !important;
+}
+
 /* Search Bar */
 .search-section {
   display: flex;
@@ -154,6 +163,7 @@ h1 {
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   display: inline-block;
+  align-self: flex-start;
 }
 
 .book-meta {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { BrowserRouter, Routes, Route, Link, useParams, useNavigate, Navigate } from 'react-router-dom';
 import { db, auth } from './firebase';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
@@ -6,8 +6,6 @@ import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebas
 import './App.css';
 import shibaLogo from './assets/shiba-books-logo.png';
 
-// TODO: Add the email addresses of admins who are allowed to add Read/Scheduled books
-const ADMIN_EMAILS = ["sharon@tutorshiba.com"];
 const CLUBS = [
   { 
     id: 'angelas', 
@@ -27,7 +25,9 @@ const CLUBS = [
 ];
 
 const ADMIN_PERMISSIONS = {
-  "sharon@tutorshiba.com": ["angelas", "um-pdx", "peggys"]
+  "sharon@tutorshiba.com": ["angelas", "um-pdx", "peggys"],
+  // TODO: Replace this with the email you are using to log in
+  "your.email@example.com": ["angelas", "um-pdx", "peggys"]
 };
 
 const NYT_API_KEY = import.meta.env.VITE_NYT_API_KEY;
@@ -590,7 +590,7 @@ const BookClub = () => {
   };
 
   // Filter books based on active tab
-  const getDisplayBooks = () => {
+  const displayBooks = useMemo(() => {
     let books = [];
     
     if (activeTab === 'search') {
@@ -644,7 +644,7 @@ const BookClub = () => {
     });
 
     return books;
-  };
+  }, [activeTab, searchResults, isPeggys, myBooks, filterQuery, sortOrder]);
 
   if (!club) {
     return <div className="app-container" style={{textAlign: 'center', padding: '50px'}}>Loading club or redirecting...</div>;
@@ -723,7 +723,7 @@ const BookClub = () => {
         <input 
           type="text" 
           className="search-input"
-          placeholder="Search Google Books..."
+          placeholder="Search Google Books... add to our list"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -736,21 +736,21 @@ const BookClub = () => {
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px', flexWrap: 'wrap' }}>
         {clubId === 'um-pdx' ? (
           <>
-            <a href="https://michigantoday.umich.edu/alumni/books" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>〽️ Michigan Today Books</a>
-            <a href="https://press.uchicago.edu/ucp/books/affiliations/af16142424.html" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>📚 UChicago Press (UM)</a>
-            <a href="https://lsa.umich.edu/writers/alumni-friends/alumni-books.html" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>🎓 LSA Alumni Books</a>
-            <a href="https://alumni.umich.edu/?taxonomy=notable-alumni-category&term=writers-poets" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>✍️ Notable Alumni Writers</a>
+            <a href="https://michigantoday.umich.edu/alumni/books" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">〽️ Michigan Today Books</a>
+            <a href="https://press.uchicago.edu/ucp/books/affiliations/af16142424.html" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">📚 UChicago Press (UM)</a>
+            <a href="https://lsa.umich.edu/writers/alumni-friends/alumni-books.html" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">🎓 LSA Alumni Books</a>
+            <a href="https://alumni.umich.edu/?taxonomy=notable-alumni-category&term=writers-poets" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">✍️ Notable Alumni Writers</a>
             <div style={{ flexBasis: '100%', height: 0 }}></div>
-            <a href="https://wccls.bibliocommons.com/v2/list/display/1303184917/1933421229" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>🌲 Local PNW Books</a>
-            <a href="https://www.eugenecascadescoast.org/blog/post/books/" target="_blank" rel="noopener noreferrer" className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c', textDecoration: 'none' }}>🏔️ Eugene/Cascades Books</a>
+            <a href="https://wccls.bibliocommons.com/v2/list/display/1303184917/1933421229" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">🌲 Local PNW Books</a>
+            <a href="https://www.eugenecascadescoast.org/blog/post/books/" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">🏔️ Eugene/Cascades Books</a>
           </>
         ) : (
           <>
-            <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Fiction</button>
-            <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🏆 Browse NYT Non-Fiction</button>
-            <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>📖 Browse NYT Book Club Picks</button>
-            <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>🕵️ Browse Mystery</button>
-            <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn" style={{ fontSize: '0.85rem', padding: '0.5rem 1rem', background: '#e1bee7', color: '#4a148c' }}>👤 Browse Biographies</button>
+            <button onClick={() => fetchNYTList('combined-print-and-e-book-fiction')} className="tab-btn tab-btn-external">🏆 Browse NYT Fiction</button>
+            <button onClick={() => fetchNYTList('combined-print-and-e-book-nonfiction')} className="tab-btn tab-btn-external">🏆 Browse NYT Non-Fiction</button>
+            <button onClick={() => fetchNYTList('trade-fiction-paperback')} className="tab-btn tab-btn-external">📖 Browse NYT Book Club Picks</button>
+            <button onClick={() => handleQuickSearch('subject:mystery')} className="tab-btn tab-btn-external">🕵️ Browse Mystery</button>
+            <button onClick={() => handleQuickSearch('subject:biography')} className="tab-btn tab-btn-external">👤 Browse Biographies</button>
           </>
         )}
       </div>
@@ -822,14 +822,14 @@ const BookClub = () => {
 
       {/* Book Grid */}
       <div className="book-grid">
-        {getDisplayBooks().length === 0 ? (
+        {displayBooks.length === 0 ? (
           <div className="empty-state">
             {activeTab === 'search' 
               ? (isLoading ? "Searching..." : "No results found. Try a different search.")
               : "No books in this list yet."}
           </div>
         ) : (
-          getDisplayBooks().map((book) => (
+          displayBooks.map((book) => (
             <div key={book.key} className="book-card">
               <div className="book-info">
                 <h3 className="book-title">{book.title}</h3>
