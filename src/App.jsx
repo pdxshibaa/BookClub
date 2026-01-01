@@ -41,7 +41,7 @@ const parseDate = (dateStr) => {
   const trimmedDateStr = dateStr.trim();
 
   // Attempt 1: "Month Year" or "Mon-YY" (e.g., "January 2025", "Jan-26")
-  const monthYearMatch = trimmedDateStr.match(/^([a-zA-Z]+)[.\s-]*(\d{2,4})$/i);
+  const monthYearMatch = trimmedDateStr.match(/^([a-zA-Z]+)[^0-9]*(\d{2,4})$/i);
   if (monthYearMatch) {
     const monthName = monthYearMatch[1].toLowerCase().substring(0, 3);
     let year = parseInt(monthYearMatch[2], 10);
