@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { HashRouter, Routes, Route, Link, useParams, useNavigate, Navigate } from 'react-router-dom';
 import { db, auth } from './firebase';
-import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy, getDoc } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import './App.css';
 import shibaLogo from './assets/shiba-books-logo.png';
@@ -23,12 +23,6 @@ const CLUBS = [
     sheetUrl: "https://docs.google.com/spreadsheets/d/1aiot7Ht3RfslIlLefEc5FnY5NXZKyd_KWqRj8hKRqxI/export?format=csv"
   }
 ];
-
-const ADMIN_PERMISSIONS = {
-  "sharon@tutorshiba.com": ["angelas", "um-pdx", "peggys"],
-  // TODO: Replace this with the email you are using to log in
-  "your.email@example.com": ["angelas", "um-pdx", "peggys"]
-};
 
 const NYT_API_KEY = import.meta.env.VITE_NYT_API_KEY;
 const GOOGLE_BOOKS_API_KEY = import.meta.env.VITE_GOOGLE_BOOKS_API_KEY;
@@ -171,6 +165,7 @@ const BookClub = () => {
   const [showLogin, setShowLogin] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [adminClubs, setAdminClubs] = useState([]);
 
   const [activeTab, setActiveTab] = useState(isPeggys ? 'peggys_list' : 'scheduled'); // 'read', 'suggested', 'search'
   const [sortOrder, setSortOrder] = useState(isPeggys ? 'title_asc' : 'date_asc'); // 'date_desc', 'date_asc', 'author_asc'
@@ -189,10 +184,7 @@ const BookClub = () => {
 
   // Helper to check if user is admin
   const isAdmin = (currentUser) => {
-    return currentUser && 
-           currentUser.email && 
-           ADMIN_PERMISSIONS[currentUser.email.toLowerCase()] && 
-           ADMIN_PERMISSIONS[currentUser.email.toLowerCase()].includes(clubId);
+    return currentUser && adminClubs.includes(clubId);
   };
 
   // Helper to determine Firestore collection based on club
@@ -201,15 +193,31 @@ const BookClub = () => {
       console.error("Firestore 'db' is not initialized.");
       throw new Error("Firestore not initialized");
     }
-    return clubId === 'angelas' 
-      ? collection(db, "books") 
-      : collection(db, "clubs", clubId, "books");
+    return collection(db, "clubs", clubId, "books");
   };
 
   // 1. Listen for Authentication State Changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      if (currentUser && currentUser.email) {
+        try {
+          // Fetch admin permissions from 'admins' collection
+          // Document ID should be the email address
+          const adminRef = doc(db, "admins", currentUser.email.toLowerCase());
+          const docSnap = await getDoc(adminRef);
+          if (docSnap.exists()) {
+            setAdminClubs(docSnap.data().clubs || []);
+          } else {
+            setAdminClubs([]);
+          }
+        } catch (error) {
+          console.error("Error fetching admin permissions:", error);
+          setAdminClubs([]);
+        }
+      } else {
+        setAdminClubs([]);
+      }
     });
     return () => unsubscribe();
   }, []);
