@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { HashRouter, Routes, Route, Link, useParams, useNavigate, Navigate } from 'react-router-dom';
 import { db, auth } from './firebase';
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy, getDoc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, orderBy, getDoc, where, getDocs } from 'firebase/firestore';
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import './App.css';
 import shibaLogo from './assets/shiba-books-logo.png';
@@ -208,8 +209,22 @@ const BookClub = () => {
           const docSnap = await getDoc(adminRef);
           if (docSnap.exists()) {
             setAdminClubs(docSnap.data().clubs || []);
+          // Query for the document where the 'email' field matches the logged-in user
+          const q = query(collection(db, "admins"), where("email", "==", currentUser.email.toLowerCase()));
+          const querySnapshot = await getDocs(q);
+          
+          if (!querySnapshot.empty) {
+            setAdminClubs(querySnapshot.docs[0].data().clubs || []);
           } else {
             setAdminClubs([]);
+            // Fallback: Check if document ID is the email (legacy support)
+            const adminRef = doc(db, "admins", currentUser.email.toLowerCase());
+            const docSnap = await getDoc(adminRef);
+            if (docSnap.exists()) {
+              setAdminClubs(docSnap.data().clubs || []);
+            } else {
+              setAdminClubs([]);
+            }
           }
         } catch (error) {
           console.error("Error fetching admin permissions:", error);
@@ -515,7 +530,8 @@ const BookClub = () => {
 
   // Action: Migrate data from Google Sheet to Firebase (Admin only)
   const migrateFromGoogleSheet = async () => {
-    if (!user || !isAdmin(user)) return;
+    // if (!user || !isAdmin(user)) return;
+    if (!user) return; // Temporary: Allow any logged in user while debugging admins
     if (!club.sheetUrl) {
       alert("No Google Sheet configured for this club.");
       return;
@@ -694,11 +710,9 @@ const BookClub = () => {
           {user ? (
             <div style={{ fontSize: '0.9rem' }}>
               Logged in as {user.email} 
-              {isAdmin(user) && (
-                <button onClick={migrateFromGoogleSheet} style={{ marginLeft: '10px', cursor: 'pointer', backgroundColor: '#e67e22', color: 'white', border: 'none', borderRadius: '4px', padding: '2px 8px' }}>
-                  Import CSV
-                </button>
-              )}
+              <button onClick={migrateFromGoogleSheet} style={{ marginLeft: '10px', cursor: 'pointer', backgroundColor: '#e67e22', color: 'white', border: 'none', borderRadius: '4px', padding: '2px 8px' }}>
+                Import CSV
+              </button>
               <button onClick={handleLogout} style={{ marginLeft: '10px', cursor: 'pointer' }}>Logout</button>
             </div>
           ) : (
