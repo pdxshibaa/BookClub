@@ -58,3 +58,63 @@ VS Code has an integrated terminal that makes this process seamless.
     *   Click the **Source Control** icon (branch icon) on the left sidebar.
     *   Type a message in the "Message" box (e.g., "Updated club logic").
     *   Click **Commit** and then **Sync Changes** (or Push).
+
+## 4. Admin Configuration (Firebase Console)
+To grant admin permissions, you must manually create records in the Firestore database.
+
+1.  **Log in** to the [Firebase Console](https://console.firebase.google.com/).
+2.  **Select your project**.
+3.  Navigate to **Build > Firestore Database** in the left sidebar.
+4.  Click **Start collection** (if it's your first) or **+ Start collection**.
+5.  **Collection ID**: Enter `admins` and click **Next**.
+6.  **Add your first Document**:
+    *   **Document ID**: Click **Auto-ID**.
+    *   **Field 1**: Enter `email`, Type `string`, Value `sharon@example-email.com` (lowercase).
+    *   **Field 2**: Enter `clubs`.
+    *   **Type**: Select `array`.
+    *   **Value**:
+        1.  Click the `+` (Add) button.
+        2.  Ensure the type for the new item is **string**.
+        3.  Enter the club ID (e.g., `angelas`).
+        4.  Repeat for other clubs (`um-pdx`, `peggys`).
+7.  Click **Save**.
+    *   **Troubleshooting**: If **Save** is greyed out:
+        *   Check that the **Document ID** (top field) is filled in with the email.
+        *   Look for an **empty field row** at the bottom of the list (below the array). If there is a blank line asking for a Field name, click the **Trash Can icon** next to it to remove it.
+        *   **Alternative Method (If stuck)**:
+            1. Instead of an array, set the Type to **boolean** and Value to **true**. Click **Save**.
+            2. Click the newly created document in the list.
+            3. Click **Add field**, enter `clubs`, select **Array**, and add the items there.
+        *   **Code Method**: If the Console UI fails, you can temporarily add a function in `App.jsx` to run `addDoc(collection(db, 'admins'), { email: 'your@email.com', clubs: [...] })` which bypasses the manual entry form.
+
+## 5. Firestore Security Rules
+To ensure the app works correctly and is secure, you must configure the Security Rules in the Firebase Console.
+
+1.  Go to **Build > Firestore Database > Rules**.
+2.  Paste the following code:
+    ```javascript
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+        
+        // 1. Public Read Access for Clubs & Books
+        match /clubs/{clubId} {
+          allow read: if true;
+          
+          match /books/{bookId} {
+            allow read: if true;
+            // Only allow logged-in users to edit/add books
+            allow write: if request.auth != null;
+          }
+        }
+
+        // 2. Admin Permissions
+        // Allow logged-in users to check if they are admins
+        match /admins/{document} {
+          allow read: if request.auth != null;
+          allow write: if false; // Edits must be done in Firebase Console
+        }
+      }
+    }
+    ```
+3.  Click **Publish**.

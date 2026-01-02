@@ -582,8 +582,8 @@ const BookClub = () => {
         let dateObj = parseDate(monthYear);
         let status = 'read';
         
-        // If parseDate returns the epoch date (or is invalid), it means no valid month/year was found.
-        if (dateObj.getTime() === new Date(0).getTime() || isNaN(dateObj.getTime())) {
+        // If just a year is listed (e.g. "2024"), or if date parsing fails, treat as suggested
+        if (/^\d{4}$/.test(monthYear.trim()) || dateObj.getTime() === new Date(0).getTime() || isNaN(dateObj.getTime())) {
           status = 'suggested';
         } else if (dateObj >= new Date(new Date().getFullYear(), new Date().getMonth(), 1)) {
           status = 'scheduled';
