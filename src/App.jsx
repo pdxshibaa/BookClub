@@ -415,8 +415,24 @@ const BookClub = () => {
       const inputProposer = window.prompt("Enter Proposer Name:", proposer);
       if (inputProposer !== null) proposer = inputProposer;
 
-      const inputComments = window.prompt("Enter Comments:", "");
-      if (inputComments !== null) comments = inputComments;
+      if (clubId === 'um-pdx' && status === 'suggested') {
+        const selection = window.prompt(
+          "Choose category (Type 1 or 2):\n1. Michigan author or setting\n2. PNW author or setting",
+          "1"
+        );
+        if (selection !== null) {
+          if (selection.trim() === '1' || selection.toLowerCase().includes('michigan')) {
+            comments = "Michigan author or setting";
+          } else if (selection.trim() === '2' || selection.toLowerCase().includes('pnw')) {
+            comments = "PNW author or setting";
+          } else {
+            comments = selection;
+          }
+        }
+      } else {
+        const inputComments = window.prompt("Enter Comments:", "");
+        if (inputComments !== null) comments = inputComments;
+      }
 
       try {
         await addDoc(getCollectionRef(), {
@@ -665,7 +681,7 @@ const BookClub = () => {
       <header>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', alignItems: 'center' }}>
           <button onClick={() => navigate('/')} style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#555', fontSize: '1rem' }}>
-            ← Back to Clubs
+            ← Back to Portal
           </button>
           {user ? (
             <div style={{ fontSize: '0.9rem' }}>
