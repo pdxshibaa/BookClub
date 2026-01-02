@@ -208,13 +208,17 @@ const BookClub = () => {
           const querySnapshot = await getDocs(q);
           
           if (!querySnapshot.empty) {
-            setAdminClubs(querySnapshot.docs[0].data().clubs || []);
+            const data = querySnapshot.docs[0].data();
+            const clubs = Array.isArray(data.clubs) ? data.clubs : [];
+            setAdminClubs(clubs.map(c => String(c).trim()));
           } else {
             // 2. Fallback: Check if document ID is the email (Legacy method)
             const adminRef = doc(db, "admins", currentUser.email.toLowerCase());
             const docSnap = await getDoc(adminRef);
             if (docSnap.exists()) {
-              setAdminClubs(docSnap.data().clubs || []);
+              const data = docSnap.data();
+              const clubs = Array.isArray(data.clubs) ? data.clubs : [];
+              setAdminClubs(clubs.map(c => String(c).trim()));
             } else {
               setAdminClubs([]);
             }
