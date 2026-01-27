@@ -700,9 +700,13 @@ const BookClub = () => {
     <div className="app-container">
       <header>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', alignItems: 'center' }}>
-          <button onClick={() => navigate('/')} style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#555', fontSize: '1rem' }}>
-            ← Back to Portal
-          </button>
+          {isAdmin(user) ? (
+            <button onClick={() => navigate('/')} style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#555', fontSize: '1rem' }}>
+              ← Back to Portal
+            </button>
+          ) : (
+            <div />
+          )}
           {user ? (
             <div style={{ fontSize: '0.9rem' }}>
               Logged in as {user.email} 
