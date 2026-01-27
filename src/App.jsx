@@ -496,10 +496,16 @@ const BookClub = () => {
     if (newComments === null) return;
 
     let newSortDate = book.sortDate;
+    let newStatus = book.status;
+
     if (newDisplayDate !== book.displayDate) {
       const parsed = parseDate(newDisplayDate);
       if (parsed.getTime() !== new Date(0).getTime()) {
         newSortDate = parsed.toISOString();
+        // If a suggested book gets a date, move it to scheduled
+        if (book.status === 'suggested') {
+          newStatus = 'scheduled';
+        }
       }
     }
 
@@ -509,7 +515,8 @@ const BookClub = () => {
         displayDate: newDisplayDate,
         proposer: newProposer,
         comments: newComments,
-        sortDate: newSortDate
+        sortDate: newSortDate,
+        status: newStatus
       });
     } catch (e) {
       console.error("Error updating book: ", e);
