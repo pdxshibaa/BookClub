@@ -473,6 +473,7 @@ const BookClub = () => {
         alert("Book added!");
         setActiveTab(status);
         setSearchQuery('');
+        setFilterQuery('');
       } catch (e) {
         console.error("Error adding book: ", e);
         alert("Error adding book.");
