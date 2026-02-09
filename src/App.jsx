@@ -533,6 +533,45 @@ const BookClub = () => {
     }
   };
 
+  // Action: Update status of past scheduled books (Admin only)
+  const updateBookStatuses = async () => {
+    if (!user || !isAdmin(user)) return;
+
+    const now = new Date();
+    // Start of the current month
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const booksToUpdate = myBooks.filter(book => {
+      if (book.status !== 'scheduled' || !book.sortDate) return false;
+      const bookDate = new Date(book.sortDate);
+      // Check if book date is strictly before the start of the current month
+      return bookDate < currentMonthStart;
+    });
+
+    if (booksToUpdate.length === 0) {
+      alert("No past scheduled books found to update.");
+      return;
+    }
+
+    if (window.confirm(`Found ${booksToUpdate.length} scheduled books from past months.\nMove them to 'Read'?`)) {
+      setIsLoading(true);
+      try {
+        const updatePromises = booksToUpdate.map(book => {
+          const bookRef = doc(getCollectionRef(), book.key);
+          return updateDoc(bookRef, { status: 'read' });
+        });
+        
+        await Promise.all(updatePromises);
+        alert(`Successfully updated ${booksToUpdate.length} books.`);
+      } catch (e) {
+        console.error("Error updating statuses: ", e);
+        alert("Error updating statuses.");
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
   // Action: Migrate data from Google Sheet to Firebase (Admin only)
   const migrateFromGoogleSheet = async () => {
     if (!user || !isAdmin(user)) return;
@@ -719,9 +758,14 @@ const BookClub = () => {
             <div style={{ fontSize: '0.9rem' }}>
               Logged in as {user.email} 
               {isAdmin(user) && (
-                <button onClick={migrateFromGoogleSheet} style={{ marginLeft: '10px', cursor: 'pointer', backgroundColor: '#e67e22', color: 'white', border: 'none', borderRadius: '4px', padding: '2px 8px' }}>
-                  Import CSV
-                </button>
+                <>
+                  <button onClick={updateBookStatuses} title="Move past scheduled books to 'Read'" style={{ marginLeft: '10px', cursor: 'pointer', backgroundColor: '#27ae60', color: 'white', border: 'none', borderRadius: '4px', padding: '2px 8px' }}>
+                    Update Statuses
+                  </button>
+                  <button onClick={migrateFromGoogleSheet} style={{ marginLeft: '10px', cursor: 'pointer', backgroundColor: '#e67e22', color: 'white', border: 'none', borderRadius: '4px', padding: '2px 8px' }}>
+                    Import CSV
+                  </button>
+                </>
               )}
               <button onClick={handleLogout} style={{ marginLeft: '10px', cursor: 'pointer' }}>Logout</button>
             </div>
