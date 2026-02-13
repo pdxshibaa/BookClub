@@ -512,13 +512,20 @@ const BookClub = () => {
 
     try {
       const bookRef = doc(getCollectionRef(), book.key);
-      await updateDoc(bookRef, {
+      const updateData = {
         displayDate: newDisplayDate,
         proposer: newProposer,
         comments: newComments,
-        sortDate: newSortDate,
-        status: newStatus
-      });
+        sortDate: newSortDate
+      };
+
+      // Only update status if it actually changed (e.g. suggested -> scheduled).
+      // This prevents overwriting 'read' status if the local book data is stale.
+      if (newStatus !== book.status) {
+        updateData.status = newStatus;
+      }
+
+      await updateDoc(bookRef, updateData);
     } catch (e) {
       console.error("Error updating book: ", e);
       alert("Error updating book.");
