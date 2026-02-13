@@ -21,6 +21,11 @@ const CLUBS = [
     id: 'peggys', 
     name: "Peggy's Books",
     sheetUrl: "https://docs.google.com/spreadsheets/d/1aiot7Ht3RfslIlLefEc5FnY5NXZKyd_KWqRj8hKRqxI/export?format=csv"
+  },
+  {
+    id: 'keshet-kin',
+    name: "Keshet Kin",
+    sheetUrl: ""
   }
 ];
 
@@ -842,6 +847,13 @@ const BookClub = () => {
             <div style={{ flexBasis: '100%', height: 0 }}></div>
             <a href="https://wccls.bibliocommons.com/v2/list/display/1303184917/1933421229" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">🌲 Local PNW Books</a>
             <a href="https://www.eugenecascadescoast.org/blog/post/books/" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">🏔️ Eugene/Cascades Books</a>
+          </>
+        ) : clubId === 'keshet-kin' ? (
+          <>
+            <a href="https://pflag.org/resource/transgender-reading-list-for-adults/" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">🏳️‍⚧️ PFLAG Reading List</a>
+            <a href="https://wpath.org/resources/recommended-reading/" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">📚 WPATH Recommended</a>
+            <a href="https://www.nsvrc.org/blog_post/library-transgender-nonbinary-and-intersex-booklist/" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">📖 NSVRC Booklist</a>
+            <a href="https://chipublib.bibliocommons.com/v2/list/display/204842963/2139011249" target="_blank" rel="noopener noreferrer" className="tab-btn tab-btn-external">🏙️ Chicago Public Lib List</a>
           </>
         ) : (
           <>
