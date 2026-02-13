@@ -1013,6 +1013,9 @@ const BookClub = () => {
           ))
         )}
       </div>
+      <footer style={{ textAlign: 'center', padding: '20px', marginTop: '40px', borderTop: '1px solid #eee', color: '#666', fontSize: '0.9rem' }}>
+        Any issues, questions or feedback? Please reach out to Sharon.
+      </footer>
     </div>
   );
 };
