@@ -78,7 +78,7 @@ const parseDate = (dateStr) => {
 // Inject global styles for the Shiba theme
 const GlobalStyles = () => (
   <style>{`
-    body {
+    html, body {
       background-color: #ffffff; /* White background */
       color: #333333;
     }
@@ -758,7 +758,7 @@ const BookClub = () => {
   return (
     <div className="app-container">
       <header>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px', alignItems: 'center' }}>
           {isAdmin(user) ? (
             <button onClick={() => navigate('/')} style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#555', fontSize: '1rem' }}>
               ← Back to Portal
@@ -767,7 +767,7 @@ const BookClub = () => {
             <div />
           )}
           {user ? (
-            <div style={{ fontSize: '0.9rem' }}>
+            <div style={{ fontSize: '0.9rem', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'flex-end' }}>
               Logged in as {user.email} 
               {isAdmin(user) && (
                 <>
@@ -909,19 +909,18 @@ const BookClub = () => {
 
       {/* Local Filter Input (Only show when not searching API) */}
       {activeTab !== 'search' && (
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px', maxWidth: '600px', margin: '0 auto 2rem auto' }}>
+        <div className="list-controls">
           <input 
             type="text" 
             className="filter-input"
             placeholder={isPeggys ? "Filter Peggy's books..." : `Filter ${activeTab} books...`}
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
-            style={{ margin: 0, flex: 1 }}
           />
           <select 
+            className="sort-select"
             value={sortOrder} 
             onChange={(e) => setSortOrder(e.target.value)}
-            style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid #ccc', backgroundColor: 'white', cursor: 'pointer' }}
           >
             <option value="date_desc">Most Recent First</option>
             <option value="date_asc">Oldest First</option>

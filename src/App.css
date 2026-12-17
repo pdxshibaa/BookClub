@@ -1,5 +1,6 @@
 .app-container {
   max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
   padding: 2rem;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -31,6 +32,7 @@ h1 {
 .tabs {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 2rem;
 }
@@ -63,16 +65,22 @@ h1 {
 .search-section {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 2rem;
+  margin: 0 auto 2rem auto;
+  width: 100%;
+  max-width: 480px;
 }
 
 .search-input {
   padding: 0.75rem;
-  width: 300px;
+  flex: 1 1 12rem;
+  min-width: 0;
+  width: auto;
   border: 2px solid #ddd;
   border-radius: 8px;
   font-size: 1rem;
+  background-color: #ffffff;
 }
 
 .search-btn {
@@ -83,17 +91,39 @@ h1 {
   border-radius: 8px;
   cursor: pointer;
   font-weight: bold;
+  flex-shrink: 0;
 }
 
 /* Filter Input (for local lists) */
+.list-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 600px;
+  margin: 0 auto 2rem auto;
+}
+
 .filter-input {
   display: block;
-  margin: 0 auto 2rem auto;
+  margin: 0;
   padding: 0.5rem 1rem;
-  width: 100%;
+  flex: 1 1 12rem;
+  min-width: 0;
+  width: auto;
   max-width: 400px;
   border: 1px solid #ccc;
   border-radius: 6px;
+  background-color: #ffffff;
+}
+
+.sort-select {
+  padding: 0.5rem;
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background-color: #ffffff;
+  cursor: pointer;
 }
 
 /* Book Grid */
