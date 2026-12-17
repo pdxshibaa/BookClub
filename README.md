@@ -1,3 +1,15 @@
+# Book Club
+
+Live site: https://pdxshibaa.github.io/BookClub
+
+Pushing `main` saves the source code. The live site updates when you publish a build. From this folder, in the editor terminal, run:
+
+```bash
+npm run deploy
+```
+
+That command builds the site and publishes it. Commit and sync to `main` before you publish. If PowerShell blocks `npm`, run `npm.cmd run deploy` instead. The full steps are in `APP_DOCUMENTATION.md`.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -8,31 +8,40 @@ This is a Single Page Application (SPA) built with **React** and **Vite**, hoste
 *   **Hosting**: GitHub Pages
 
 ## 2. How to Publish Updates
-You can build and deploy the app directly from the Visual Studio Code terminal.
+The live site is https://pdxshibaa.github.io/BookClub. It is the `gh-pages` branch. Pushing `main` saves the source code. The live site updates only when you publish a build.
 
-1.  **Open Terminal**: Press `Ctrl + ~` (tilde) in VS Code.
-2.  **Build & Deploy**: Run these commands:
-    ```bash
-    npm run build
-    npm run deploy
-    ```
-    *   `npm run build`: Compiles the code into the `dist` folder.
-    *   `npm run deploy`: Pushes the `dist` folder to the web.
+Do this from the book-club project folder, in the terminal built into Visual Studio or Visual Studio Code. A separate Command Prompt window is unnecessary.
 
-**Saving Code Changes (Git)**
-To save your work to the repository (without necessarily publishing to the web):
+1. **Save the code first.**
+   * Visual Studio Code: click the **Source Control** icon, enter a message (for example, "Updated styles"), click **Commit**, then **Sync Changes**.
+   * Or in the terminal:
+     ```bash
+     git add .
+     git commit -m "Description of your changes"
+     git push
+     ```
+2. **Open the terminal** in the book-club folder.
+   * Visual Studio Code or Cursor: press **Ctrl+`** (backtick, the key under Esc, without Shift).
+   * Visual Studio: **View → Terminal**.
+3. **Publish:**
+   ```bash
+   npm run deploy
+   ```
+   This builds the site and publishes that build. A separate `npm run build` is unnecessary.
 
-*   **Option A: Visual Studio Code (Easy)**
-    1.  Click the **Source Control** icon (branch) on the left sidebar.
-    2.  Enter a message (e.g., "Updated styles") and click **Commit**.
-    3.  Click **Sync Changes**.
+GitHub Pages usually takes a minute or two to switch over. Then reload the site. Book lists live in Firebase, so publishing does not change those lists.
 
-*   **Option B: Command Line**
-    ```bash
-    git add .
-    git commit -m "Description of your changes"
-    git push
-    ```
+If PowerShell blocks `npm` with `UnauthorizedAccess` or `PSSecurityException` ("running scripts is disabled"), run:
+
+```bash
+npm.cmd run deploy
+```
+
+To make plain `npm` work in PowerShell from then on, run this once:
+
+```bash
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
 ## 3. Managing Admins (Firebase)
 Admins are managed in the Firebase Console.
@@ -77,6 +86,7 @@ Go to **Firestore Database > Rules** and paste this configuration to allow publi
 ## 5. Troubleshooting
 
 ### Deployment Errors
+*   **PowerShell blocks `npm`** (`UnauthorizedAccess`, `PSSecurityException`, "running scripts is disabled"): run `npm.cmd run deploy` instead. To allow `npm` itself in future PowerShell windows, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 *   **"Please tell me who you are"**: If Git asks for identity, run:
     ```bash
     git config user.email "sharon@tutorshiba.com"
